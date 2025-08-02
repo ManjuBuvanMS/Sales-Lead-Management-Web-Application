@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Lead - Salesman Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style2.css" />
+    
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>
+                Sales Lead Pro
+            </a>
+            <a href="backend/logout.php" class="logout-btn">
+                <i class="fas fa-sign-out-alt me-2"></i>
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container" style="margin-top: 80px;">
+        <!-- Submit Lead Form -->
+        <div class="card fade-in">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-plus-circle text-success"></i>
+                    Submit New Sales Lead
+                </h2>
+            </div>
+            <div class="card-body">
+                <form id="leadForm" method="POST" action="backend/submit_lead.php">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-hashtag"></i>
+                                </span>
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="sales_count" name="sales_count" placeholder="Sales Count" required min="1">
+                                    <label for="sales_count">Number of Sales</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-thermometer-half"></i>
+                                </span>
+                                <div class="form-floating">
+                                    <select class="form-select" id="priority" name="priority" required>
+                                        <option value="">Choose priority level</option>
+                                        <option value="HOT">🔥 HOT</option>
+                                        <option value="WARM">🟡 WARM</option>
+                                        <option value="COLD">❄️ COLD</option>
+                                    </select>
+                                    <label for="priority">Priority Level</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="due_date" name="due_date" required>
+                                    <label for="due_date">Due Date</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-success btn-submit">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Submit Lead
+                        </button>
+                    </div>
+                </form>
+
+                <div class="success-message" id="successMsg">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Lead submitted successfully!
+                </div>
+            </div>
+        </div>
+
+        <!-- My Leads Table -->
+        <div class="card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-list-alt text-primary"></i>
+                    My Submitted Leads
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="myLeads">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-2"></i>Sales Count</th>
+                                <th><i class="fas fa-thermometer-half me-2"></i>Priority</th>
+                                <th><i class="fas fa-calendar-alt me-2"></i>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS & jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Set minimum date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            $('#due_date').attr('min', tomorrow.toISOString().split('T')[0]);
+
+            // Form submission with enhanced validation
+            $('#leadForm').submit(function(e) {
+                const sales = parseInt($('#sales_count').val());
+                const priority = $('#priority').val();
+                const dueDate = new Date($('#due_date').val());
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // Reset any previous error states
+                $('.form-control, .form-select').removeClass('is-invalid');
+
+                let hasError = false;
+
+                // Sales count validation
+                if (isNaN(sales) || sales <= 0) {
+                    $('#sales_count').addClass('is-invalid');
+                    showAlert("Please enter a valid number of sales (positive numbers only).", "warning");
+                    hasError = true;
+                }
+
+                // Priority validation
+                if (!priority) {
+                    $('#priority').addClass('is-invalid');
+                    showAlert("Please select a priority level.", "warning");
+                    hasError = true;
+                }
+
+                // Due date validation
+                if (isNaN(dueDate.getTime()) || dueDate <= today) {
+                    $('#due_date').addClass('is-invalid');
+                    showAlert("Due date must be a future date.", "warning");
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Show loading state
+                const submitBtn = $(this).find('button[type="submit"]');
+                const originalText = submitBtn.html();
+                submitBtn.html('<i class="fas fa-spinner fa-spin me-2"></i>Submitting...');
+                submitBtn.prop('disabled', true);
+
+                // Simulate form submission delay for better UX
+                setTimeout(() => {
+                    submitBtn.html(originalText);
+                    submitBtn.prop('disabled', false);
+                }, 1000);
+            });
+
+            // Load and display user's leads
+            loadMyLeads();
+
+            // Add focus animations
+            $('.form-control, .form-select').on('focus', function() {
+                $(this).parent().addClass('focused');
+            }).on('blur', function() {
+                $(this).parent().removeClass('focused');
+            });
+        });
+
+        function loadMyLeads() {
+            $.get("backend/get_own_leads.php", function(data) {
+                try {
+                    const leads = JSON.parse(data);
+                    const tbody = $('#myLeads tbody');
+                    tbody.empty();
+
+                    if (leads.length === 0) {
+                        tbody.append(`
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
+                                    No leads submitted yet. Start by submitting your first lead!
+                                </td>
+                            </tr>
+                        `);
+                        return;
+                    }
+
+                    leads.forEach(lead => {
+                        const priorityClass = `priority-${lead.priority.toLowerCase()}`;
+                        tbody.append(`
+                            <tr class="fade-in">
+                                <td>
+                                    <strong>${lead.sales_count}</strong>
+                                    <small class="text-muted d-block">sales</small>
+                                </td>
+                                <td>
+                                    <span class="priority-badge ${priorityClass}">
+                                        ${lead.priority}
+                                    </span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-calendar me-2 text-muted"></i>
+                                    ${formatDate(lead.due_date)}
+                                </td>
+                            </tr>
+                        `);
+                    });
+                } catch (error) {
+                    console.error('Error parsing leads data:', error);
+                    showAlert("Error loading leads data.", "danger");
+                }
+            }).fail(function() {
+                showAlert("Failed to load leads. Please refresh the page.", "danger");
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function showAlert(message, type = 'warning') {
+            // Create dynamic alert
+            const alertClass = type === 'warning' ? 'alert-warning' : 'alert-danger';
+            const iconClass = type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-times-circle';
+            
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <i class="${iconClass} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Remove existing alerts and add new one
+            $('.alert').remove();
+            $('#leadForm').prepend(alertHtml);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

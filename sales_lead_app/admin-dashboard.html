@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="style.css" />
+  
+</head>
+<body>
+  <div class="container fade-in">
+    <div class="header">
+      <h2>Admin Dashboard</h2>
+      <div class="actions">
+        <a href="backend/export_csv.php" target="_blank">
+          <button><i class="fas fa-download"></i> Export CSV</button>
+        </a>
+        <a href="backend/logout.php">
+          <button class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </a>
+      </div>
+    </div>
+
+    <div class="funnel" id="funnel"></div>
+
+    <div class="table-section">
+      <h3>📋 All Leads</h3>
+      <div class="table-container">
+        <table id="leadsTable" class="display" style="width:100%">
+          <thead>
+            <tr>
+              <th><i class="fas fa-user"></i> Salesman Email</th>
+              <th><i class="fas fa-hashtag"></i> Sales Count</th>
+              <th><i class="fas fa-thermometer-half"></i> Priority</th>
+              <th><i class="fas fa-calendar-alt"></i> Due Date</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script>
+  let isInteracting = false;
+  let resumeTimer;
+
+  function loadLeads() {
+    if (isInteracting) return; // Skip refresh if user is interacting
+
+    $.get("backend/get_leads.php", function (data) {
+      const leads = JSON.parse(data);
+      let hot = 0, warm = 0, cold = 0;
+
+      if ($.fn.DataTable.isDataTable("#leadsTable")) {
+        $('#leadsTable').DataTable().clear().destroy();
+      }
+      $('#leadsTable tbody').empty();
+
+      leads.forEach(lead => {
+        if (lead.priority === 'HOT') hot++;
+        if (lead.priority === 'WARM') warm++;
+        if (lead.priority === 'COLD') cold++;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const dueDate = new Date(lead.due_date + "T00:00:00");
+        dueDate.setHours(0, 0, 0, 0);
+
+        const diffTime = dueDate.getTime() - today.getTime();
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        $('#leadsTable tbody').append(`
+          <tr class="${diffDays >= 0 && diffDays <= 3 ? 'soon' : ''}">
+            <td>${lead.email}</td>
+            <td>${lead.sales_count}</td>
+            <td>${lead.priority}</td>
+            <td>${lead.due_date}</td>
+          </tr>
+        `);
+      });
+
+      $('#funnel').html(`
+        <div class="funnel-box hot">
+          <div>🔥</div>
+          <div class="stats-number">${hot}</div>
+          <div>HOT LEADS</div>
+        </div>
+        <div class="funnel-box warm">
+          <div>🌡️</div>
+          <div class="stats-number">${warm}</div>
+          <div>WARM LEADS</div>
+        </div>
+        <div class="funnel-box cold">
+          <div>❄️</div>
+          <div class="stats-number">${cold}</div>
+          <div>COLD LEADS</div>
+        </div>
+      `);
+
+      $('#leadsTable').DataTable();
+    });
+  }
+
+  $(document).ready(function () {
+    loadLeads();
+    setInterval(loadLeads, 5000);
+
+    // Detect if user is interacting (searching, sorting, paginating)
+    $('#leadsTable').on('search.dt page.dt order.dt', function () {
+      isInteracting = true;
+
+      // Resume auto-refresh after 10 seconds of inactivity
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        isInteracting = false;
+      }, 10000);
+    });
+  });
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sales Lead App</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style1.css" />
+</head>
+<body>
+    <div class="login-container fade-in">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h1 class="app-title">Sales Lead Pro</h1>
+            <p class="app-subtitle">Sign in to your account</p>
+        </div>
+
+        <form method="POST" action="backend/login.php" id="loginForm">
+            <div class="input-group mb-3">
+                <span class="input-group-text">
+                    <i class="fas fa-envelope"></i>
+                </span>
+                <div class="form-floating">
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Email" required>
+                    <label for="email">Email Address</label>
+                </div>
+            </div>
+
+            <div class="input-group mb-3">
+                <span class="input-group-text">
+                    <i class="fas fa-lock"></i>
+                </span>
+                <div class="form-floating">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                    <label for="password">Password</label>
+                </div>
+            </div>
+
+            <div class="form-floating mb-3">
+                <select class="form-select" id="role" name="role" required>
+                    <option value="">Choose your role</option>
+                    <option value="salesman">Salesman</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <label for="role">
+                    <i class="fas fa-user-tag me-2"></i>Role
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-login">
+                <i class="fas fa-sign-in-alt me-2"></i>
+                Sign In
+            </button>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS & jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Add smooth focus animations
+            $('.form-control, .form-select').on('focus', function() {
+                $(this).parent().addClass('focused');
+            }).on('blur', function() {
+                $(this).parent().removeClass('focused');
+            });
+
+            // Form validation with better UX
+            $('#loginForm').on('submit', function(e) {
+                const email = $('#email').val();
+                const password = $('#password').val();
+                const role = $('#role').val();
+
+                if (!email || !password || !role) {
+                    e.preventDefault();
+                    
+                    // Add shake animation for empty fields
+                    $('.login-container').addClass('animate__animated animate__shakeX');
+                    setTimeout(() => {
+                        $('.login-container').removeClass('animate__animated animate__shakeX');
+                    }, 600);
+                    
+                    // Show alert
+                    alert('Please fill in all fields');
+                    return false;
+                }
+
+                // Show loading state
+                const submitBtn = $(this).find('button[type="submit"]');
+                submitBtn.html('<i class="fas fa-spinner fa-spin me-2"></i>Signing In...');
+                submitBtn.prop('disabled', true);
+            });
+
+            // Add hover effects for better interactivity
+            $('.btn-login').hover(
+                function() {
+                    $(this).find('i').addClass('fa-bounce');
+                },
+                function() {
+                    $(this).find('i').removeClass('fa-bounce');
+                }
+            );
+        });
+    </script>
+</body>
+</html>
